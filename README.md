@@ -1,102 +1,158 @@
-# IREN - Offline/Online AI Chatbot
+# 🤖 IREN — Offline/Online AI Chatbot
 
-A hybrid Android app that seamlessly switches between cloud-based Gemini AI and on-device LiteRT-LM based on network connectivity.
+**IREN** is a hybrid Android AI chatbot that intelligently switches between **cloud-based Gemini AI** and **on-device Gemma models** based on network availability — ensuring privacy, reliability, and a seamless user experience.
 
-## Features
+> ✨ Smart when online. Powerful when offline.
 
-- 🔄 **Hybrid Intelligence**: Automatically switches between Gemini (online) and Gemma (offline)
-- 🔐 **Firebase Authentication**: Secure login with session persistence
-- 💾 **Offline-First**: Local Room database with smart sync strategy
-- 🔒 **Privacy Mode**: Offline messages never sync to cloud
-- 🧹 **Auto-Cleanup**: Automatic pruning of old offline messages (90 days)
-- 📱 **Premium UI**: Modern, glassmorphic interface with theme support (Light/Dark/System)
+---
 
-## Tech Stack
+## 🚀 Features
 
-- **Language**: Kotlin
-- **UI**: Jetpack Compose (Material3)
-- **Online AI**: Google Generative AI SDK (gemini-1.5-flash-002)
-- **Offline AI**: LiteRT-LM / MediaPipe LLM Inference (Gemma 3n / Gemma 2B/4B)
-- **Database**: Room
-- **Auth**: Firebase Authentication
-- **Background**: WorkManager
-- **Architecture**: Repository Pattern with Flow
+- 🔄 **Hybrid Intelligence**  
+  Automatically switches between:
+  - **Gemini AI (Online)**
+  - **Gemma (Offline via LiteRT-LM)**
 
-## Setup Instructions
+- 🔐 **Firebase Authentication**  
+  Secure login with session persistence
 
-### 1. Prerequisites
-- Android Studio Ladybug or later
-- Android SDK 26+
-- Firebase project
+- 💾 **Offline-First Architecture**  
+  Local Room database with intelligent sync strategy
 
-### 2. Firebase Setup
-1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com)
-2. Enable Firebase Authentication (Email/Password)
-3. Download `google-services.json` and place it in `app/` directory
+- 🔒 **Privacy Mode**  
+  Offline messages are **never synced** to the cloud
 
-### 3. API Keys
-1. Get a Gemini API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. The app secure handles API keys; ensure yours is configured in the environment or directly if testing.
+- 🧹 **Auto Cleanup**  
+  Offline messages are automatically deleted after **90 days**
 
-### 4. Model Files
-The app provides a dedicated download screen for Gemma models:
-- Gemma 3n E2B (Optimized for Efficiency)
-- Gemma 3n E4B (Optimized for Performance)
-- Legacy Gemma 2B support
+- 📱 **Modern UI/UX**  
+  Glassmorphic design with **Light / Dark / System** theme support
 
-### 5. Build & Run
+---
+
+## 🧠 Tech Stack
+
+| Layer | Technology |
+|------|-----------|
+| Language | Kotlin |
+| UI | Jetpack Compose (Material 3) |
+| Online AI | Google Generative AI SDK (`gemini-1.5-flash-002`) |
+| Offline AI | LiteRT-LM / MediaPipe LLM (Gemma 3n / 2B / 4B) |
+| Database | Room |
+| Authentication | Firebase Auth |
+| Background Tasks | WorkManager |
+| Architecture | Repository Pattern + Kotlin Flow |
+
+---
+
+## ⚙️ Setup Instructions
+
+### 1️⃣ Prerequisites
+- Android Studio **Ladybug** or later
+- Android SDK **26+**
+- Firebase account
+
+---
+
+### 2️⃣ Firebase Setup
+1. Create a Firebase project  
+   👉 https://console.firebase.google.com
+2. Enable **Email/Password Authentication**
+3. Download `google-services.json`
+4. Place it inside the `app/` directory
+
+---
+
+### 3️⃣ Gemini API Key
+1. Generate an API key from  
+   👉 https://makersuite.google.com/app/apikey
+2. Configure it securely (environment variable or local testing)
+
+---
+
+### 4️⃣ Offline Model Support
+The app provides a dedicated model download screen:
+
+- ⚡ Gemma 3n (E2B) — Efficient
+- 🚀 Gemma 3n (E4B) — High performance
+- 🧠 Gemma 2B — Legacy support
+
+> RAM availability is checked before downloading large models.
+
+---
+
+### 5️⃣ Build & Run
 ```bash
 ./gradlew assembleDebug
-```
-
-## Project Structure
-
-```
 app/src/main/java/com/example/hybridmind/
 ├── core/
-│   └── NetworkMonitor.kt          # Connectivity tracking
+│   └── NetworkMonitor.kt          # Network connectivity observer
 ├── data/
-│   ├── ChatRepository.kt          # Hybrid routing logic
-│   ├── ModelDownloader.kt         # Model download manager
+│   ├── ChatRepository.kt          # Hybrid AI routing logic
+│   ├── ModelDownloader.kt         # Offline model manager
 │   └── local/
 │       └── AppDatabase.kt         # Room database
 ├── ui/
 │   ├── auth/
-│   │   └── AuthScreen.kt          # Firebase login
+│   │   └── AuthScreen.kt          # Firebase authentication UI
 │   ├── download/
-│   │   └── DownloadScreen.kt      # Model selection
+│   │   └── DownloadScreen.kt      # Model download UI
 │   ├── chat/
 │   │   └── ChatScreen.kt          # Main chat interface
 │   └── theme/
-│       └── Theme.kt               # IREN Design System
+│       └── Theme.kt               # IREN design system
 ├── workers/
-│   └── AutoPruneWorker.kt         # Background cleanup
+│   └── AutoPruneWorker.kt         # Offline message cleanup
 └── MainActivity.kt                # App entry point
 ```
+---
 
-## Key Concepts
+## 🧩 Core Concepts
 
-### Hybrid Router
-The `ChatRepository` acts as the single source of truth, routing messages to either:
-- **Online**: Gemini API + save to Room
-- **Offline**: LiteRT-LM + save to Room with `is_offline_only=true` flag
+### 🔀 Hybrid Routing
 
-### Privacy Rules
-- Messages created while offline are marked as private
-- They are **never synced** to the cloud, even when connectivity is restored
-- Auto-pruned after 90 days to save space
+`ChatRepository` acts as a **single source of truth** for routing messages:
 
-### Memory Safety
-- Checks available RAM before allowing large model downloads
-- Model initialized in background to avoid UI jank
-- WakeLock during model downloads to prevent interruption
+#### 🌐 Online Mode
+- Uses **Gemini API**
+- Messages are stored in **Room database**
 
-## Roadmap
-- [x] Dark Mode support
+#### 📵 Offline Mode
+- Uses **LiteRT-LM (Gemma)**
+- Messages are stored locally with  
+  `is_offline_only = true`
+
+---
+
+### 🔐 Privacy Rules
+- Offline messages:
+  - ❌ **Never uploaded** to the cloud
+  - 🕒 **Automatically deleted after 90 days**
+- Ensures **complete local privacy**
+
+---
+
+### 🛡️ Performance & Safety
+- RAM check before large model downloads
+- Background model initialization
+- WakeLock prevents download interruption
+- Smooth UI with minimal performance impact
+
+---
+
+## 🧭 Roadmap
+
+- [x] Dark Mode
 - [x] Multi-model support (Gemma 3n)
 - [ ] Firestore sync for online messages
-- [ ] Multimodal support (image input)
+- [ ] Multimodal input (image + text)
 - [ ] Conversation export
 
-## License
-MIT
+---
+
+## 👥 Team Members
+
+- **Somil Jain**
+- **Shreyansh Sharma**
+- **Shartik Yadav**
+- **Prashant Jagtap**
